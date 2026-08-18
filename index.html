@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Juego de la Contraseña</title>
+<style>
+  :root{
+    --bg: #f5f5f7;
+    --card: #ffffff;
+    --ink: #1d1d1f;
+    --ink-soft: #515156;
+    --line: #c6c6cc;
+    --blue: #0071e3;
+    --green: #248a3d;
+    --green-tint-strong: #eaf8ec;
+    --green-tint-soft: #f2faf3;
+    --green-line: #a3e2b2;
+    --red: #d70015;
+    --red-tint-strong: #fde8e8;
+    --red-tint-soft: #fef6f6;
+    --red-line: #f4b8b5;
+    --radius: 14px;
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0;
+    padding:0;
+    min-height:100vh;
+    background:var(--bg);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","SF Pro","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    text-rendering:optimizeLegibility;
+  }
+
+  .wrap{
+    max-width:560px;
+    margin:0 auto;
+    padding:88px 24px 96px;
+  }
+
+  header{
+    text-align:center;
+    margin-bottom:44px;
+  }
+
+  h1{
+    font-size:30px;
+    line-height:1.2;
+    font-weight:700;
+    letter-spacing:-0.022em;
+    margin:0 0 10px;
+    color:var(--ink);
+  }
+  h1 .mark{
+    color:var(--black);
+    margin-right:4px;
+    font-weight:600;
+  }
+
+.sub{
+    color: #3a3a3c; 
+    font-size: 15.5px;
+    line-height: 1.45;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  .progress-shell{
+    margin-top:24px;
+    height:6px;
+    border-radius:999px;
+    background:var(--line);
+    overflow:hidden;
+    max-width:220px;
+    margin-left:auto;
+    margin-right:auto;
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    border-radius:999px;
+    background:var(--green);
+    transition:width .4s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  .progress-label{
+    margin-top:10px;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink-soft);
+    letter-spacing:-0.01em;
+  }
+
+  label.field-label{
+    display:block;
+    font-size:15px;
+    font-weight:600;
+    color:var(--ink);
+    margin-bottom:8px;
+    letter-spacing:-0.01em;
+  }
+
+  input#password{
+    width:100%;
+    display:block;
+    border:1.5px solid var(--line);
+    border-radius:var(--radius);
+    outline:none;
+    background:var(--card);
+    font-size:17px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    padding:14px 16px;
+    color:var(--ink);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  input#password:focus-visible{
+    border-color:var(--blue);
+    box-shadow:0 0 0 4px rgba(0,113,227,.18);
+  }
+  input#password::placeholder{
+    color:#8e8e93;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;
+  }
+
+  .rules{
+    margin-top:24px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  .rule{
+    border-radius:var(--radius);
+    overflow:hidden;
+    border:1.5px solid var(--line);
+    background: var(--card);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    animation:rise .3s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  .rule.ok{ border-color:var(--green-line); }
+  .rule.fail{ border-color:var(--red-line); }
+
+  .rule-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:12px 16px;
+    font-size:14.5px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  .rule.ok .rule-head{ background:var(--green-tint-strong); color:var(--green); }
+  .rule.fail .rule-head{ background:var(--red-tint-strong); color:var(--red); }
+
+  .rule-body{
+    padding:12px 16px 14px 42px;
+    font-size:15px;
+    line-height:1.5;
+    font-weight:400;
+    color:var(--ink);
+  }
+  .rule.ok .rule-body{ background:var(--green-tint-soft); }
+  .rule.fail .rule-body{ background:var(--red-tint-soft); }
+
+  .icon{
+    flex:0 0 auto;
+    width:18px;
+    height:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight: 700;
+  }
+
+  @keyframes rise{
+    from{opacity:0; transform:translateY(8px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .rule{ animation:none; }
+    input#password, .progress-fill{ transition:none; }
+  }
+
+  .win{
+    margin-top:24px;
+    text-align:center;
+    padding:24px 20px;
+    border-radius:var(--radius);
+    background:var(--green-tint-strong);
+    border:1.5px solid var(--green-line);
+    box-shadow: 0 4px 12px rgba(36, 138, 61, 0.08);
+    display:none;
+  }
+  .win.show{
+    display:block;
+    animation:rise .35s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  .win h2{
+    margin:0 0 6px;
+    font-size:18px;
+    font-weight:700;
+    letter-spacing:-0.015em;
+    color:var(--green);
+  }
+  .win p{
+    margin:0;
+    color:var(--ink-soft);
+    font-size:15px;
+    line-height:1.4;
+  }
+
+  footer{
+    text-align:center;
+    margin-top:56px;
+    font-size:13px;
+    color:#8e8e93;
+    letter-spacing:-0.01em;
+  }
+
+  ::selection{ background:rgba(0,113,227,.2); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1><span class="mark">✳</span>El Juego de la Contraseña</h1>
+    <p class="sub">Elige una contraseña. Cada regla que cumplas revela la siguiente.</p>
+    <div class="progress-shell"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">0 de 12 reglas cumplidas</div>
+  </header>
+
+  <label class="field-label" for="password">Elige una contraseña</label>
+  <input id="password" type="text" placeholder="" autocomplete="off" autocapitalize="off" spellcheck="false">
+
+  <div class="rules" id="rules" role="status" aria-live="polite"></div>
+
+  <div class="win" id="win">
+    <h2>¡Contraseña válida!</h2>
+    <p>Cumpliste las 12 reglas. Esa contraseña es, técnicamente, imposible de recordar.</p>
+  </div>
+
+</div>
+
+<script>
+(function(){
+
+
+
+  const ROMAN_VALUES = { I:1, V:5, X:10, L:50, C:100, D:500, M:1000 };
+
+  function romanTokenValue(token){
+    
+    let total = 0;
+    for (let i = 0; i < token.length; i++){
+      const cur = ROMAN_VALUES[token[i]];
+      const next = ROMAN_VALUES[token[i+1]];
+      if (next && cur < next) total -= cur;
+      else total += cur;
+    }
+    
+    return total > 0 ? total : null;
+  }
+
+  function findRomanTokens(str){
+    const matches = str.match(/[IVXLCDM]+/g) || [];
+    return matches.map(romanTokenValue).filter(v => v !== null);
+  }
+
+  function isPrime(n){
+    if (n < 2) return false;
+    for (let i = 2; i * i <= n; i++){
+      if (n % i === 0) return false;
+    }
+    return true;
+  }
+
+  function isFibonacci(n){
+    let a = 0, b = 1;
+    while (b < n) { [a, b] = [b, a + b]; }
+    return b === n;
+  }
+
+  const MONTHS = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+
+  // ---------- Reglas ----------
+ 
+
+  const RULES = [
+    {
+      text: "Tu contraseña debe tener al menos 5 caracteres.",
+      test: pw => pw.length >= 5
+    },
+    {
+      text: "Debe incluir al menos un número.",
+      test: pw => /[0-9]/.test(pw)
+    },
+    {
+      text: "Debe incluir al menos una letra mayúscula.",
+      test: pw => /[A-Z]/.test(pw)
+    },
+    {
+      text: "Debe incluir un carácter especial (!@#$%^&*).",
+      test: pw => /[!@#$%^&*]/.test(pw)
+    },
+    {
+      text: "La suma de todos los dígitos debe ser exactamente 25.",
+      test: pw => {
+        const digits = pw.match(/[0-9]/g);
+        if (!digits) return false;
+        const sum = digits.reduce((a, d) => a + Number(d), 0);
+        return sum === 25;
+      }
+    },
+    {
+      text: "Debe incluir el nombre de un mes (en español, minúsculas).",
+      test: pw => MONTHS.some(m => pw.toLowerCase().includes(m))
+    },
+    {
+      text: "Debe incluir un número romano (usando I, V, X, L, C, D, M).",
+      test: pw => findRomanTokens(pw).length > 0
+    },
+    {
+      text: "Los números romanos de tu contraseña deben multiplicar 35.",
+      test: pw => {
+        const values = findRomanTokens(pw);
+        if (values.length === 0) return false;
+        const product = values.reduce((a, v) => a * v, 1);
+        return product === 35;
+      }
+    },
+    {
+      text: "Tu contraseña debe contener este emoji: 🐍",
+      test: pw => pw.includes("🐍")
+    },
+    {
+      text: "Debe contener un número primo de dos cifras (10–99).",
+      test: pw => {
+        const digitRuns = pw.match(/[0-9]+/g) || [];
+        for (const run of digitRuns){
+          for (let i = 0; i < run.length - 1; i++){
+            const two = Number(run.slice(i, i + 2));
+            if (two >= 10 && isPrime(two)) return true;
+          }
+        }
+        return false;
+      }
+    },
+    {
+      text: "La longitud total debe ser un número de Fibonacci (5, 8, 13, 21...).",
+      test: pw => isFibonacci(pw.length)
+    },
+    {
+      text: "No puede haber dos caracteres idénticos seguidos.",
+      test: pw => {
+        for (let i = 0; i < pw.length - 1; i++){
+          if (pw[i] === pw[i+1]) return false;
+        }
+        return true;
+      }
+    }
+  ];
+
+  // ---------- estado ----------
+
+  let unlockedCount = 1; 
+
+  const passwordInput = document.getElementById("password");
+  const rulesContainer = document.getElementById("rules");
+  const progressFill = document.getElementById("progressFill");
+  const progressLabel = document.getElementById("progressLabel");
+  const winBox = document.getElementById("win");
+
+  function escapeHtml(str){
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // Retornoo
+  function allUnlockedPass(pw){
+    for (let i = 0; i < unlockedCount; i++){
+      if (!RULES[i].test(pw)) return false;
+    }
+    return true;
+  }
+
+  function render(){
+    const pw = passwordInput.value;
+
+    
+    while (unlockedCount < RULES.length && allUnlockedPass(pw)){
+      unlockedCount++;
+    }
+
+    // reglas de tarjetas.
+    rulesContainer.innerHTML = "";
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < unlockedCount; i++){
+      const passed = RULES[i].test(pw);
+      const card = document.createElement("div");
+      card.className = "rule " + (passed ? "ok" : "fail");
+      card.innerHTML = `
+        <div class="rule-head">
+          <span class="icon" aria-hidden="true">${passed ? "✓" : "✕"}</span>
+          <span>Regla ${i + 1}</span>
+        </div>
+        <div class="rule-body">${escapeHtml(RULES[i].text)}</div>
+      `;
+      frag.appendChild(card);
+    }
+    rulesContainer.appendChild(frag);
+
+    // Progreso
+    const passedCount = Array.from({length: unlockedCount}, (_, i) => RULES[i].test(pw)).filter(Boolean).length;
+    const pct = Math.round((passedCount / RULES.length) * 100);
+    progressFill.style.width = pct + "%";
+    progressLabel.textContent = `${passedCount} de ${RULES.length} reglas cumplidas`;
+
+    // Completado 
+    const won = passedCount === RULES.length && unlockedCount === RULES.length;
+    winBox.classList.toggle("show", won);
+  }
+
+  passwordInput.addEventListener("input", render);
+
+  // iniciar
+  render();
+
+})();
+</script>
+
+</body>
+</html>
