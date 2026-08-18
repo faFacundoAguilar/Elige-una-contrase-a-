@@ -10,7 +10,6 @@
 
 ## Características
 
-* **Diseño Minimalista y Moderno:** Interfaz inspirada en las líneas de diseño limpias de Apple.
 * **Progresión Dinámica:** Las reglas se van desbloqueando progresivamente conforme avanzas.
 * **Retos Matemáticos y Lógicos:** Incluye validaciones de longitud, sumas de dígitos, meses, números romanos, emojis y números primos.
 * **100% Responsivo:** Adaptado de forma fluida para pantallas móviles y de escritorio.
