@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <em>Un divertido y desafiante juego de lógica web donde cada regla cumplida revela la siguiente.</em>
+  <em>Cada regla cumplida revela la siguiente.</em>
 </p>
 
 ---
